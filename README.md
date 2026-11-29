@@ -50,6 +50,10 @@ incrementare `version` in `manifest.json`, rigenerare lo ZIP e caricarlo sullo S
 - Il token di accesso vive solo nella sessione del browser: dopo un riavvio viene rinnovato in silenzio se la sessione Google è attiva, altrimenti va premuto **Ricollega**.
 - I selettori DOM di YouTube Music possono cambiare: vedi sezione 7.1 della documentazione.
 
+## Aggiornamenti previsti
+
+- **Esporta / importa i dati (JSON)** — da fare in una versione successiva alla 1.0.0 (es. 1.0.1), dopo l'esito della revisione dello Store. Due pulsanti nella pagina Configurazione per scaricare e ricaricare classificazioni, categorie e mappatura playlist, così i dati non si perdono cambiando copia o reinstallando l'estensione. Non richiede nuovi permessi. Alternative valutate e scartate per ora: `chrome.storage.sync` (limite di circa 100 KB) e Google Drive `appdata` (nuovo permesso, informativa e revisione da rifare).
+
 ## Manutenzione della documentazione
 
 Dopo ogni modifica al codice aggiorna `docs/documentazione-tecnica.html` e rigenera il PDF:

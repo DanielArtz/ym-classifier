@@ -361,5 +361,10 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
   <li><strong>Conformità Store</strong>: icone, <code>minimum_chrome_version</code>, permessi ridotti, informativa privacy, sezione «Privacy e dati» con link richiesti dai Termini delle API YouTube e cancellazione totale dei dati, script di packaging.</li>
 </ul>
 
+<h2>10. Aggiornamenti pianificati</h2>
+<ul>
+  <li><strong>Esporta / importa i dati (JSON)</strong>: da realizzare in una versione successiva alla 1.0.0 (es. 1.0.1), dopo l'esito della revisione dello Store. Due pulsanti nella pagina Configurazione per scaricare e ricaricare <code>ytm_classified_tracks</code>, <code>ytm_config</code> e le mappature playlist, così i dati non si perdono cambiando copia dell'estensione (l'ID, e quindi lo storage, cambia tra versione di sviluppo e versione dello Store). Nessun nuovo permesso. L'importazione dovrà passare dal Service Worker e validare i dati come <code>validateClassification()</code>. Alternative scartate per ora: <code>chrome.storage.sync</code> (circa 100 KB totali, 8 KB per voce) e Google Drive <code>drive.appdata</code> (nuovo ambito OAuth, aggiornamento di informativa e dichiarazioni dello Store, nuova revisione).</li>
+</ul>
+
 </body>
 </html>
