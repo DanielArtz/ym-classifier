@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Music Classifier — Configurazione</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page-container">
+    <header class="top-header">
+      <div>
+        <h1>YouTube Music Classifier</h1>
+        <p class="subtitle">Collegamento Google, gestione categorie, associazioni playlist, coda operazioni e storico</p>
+      </div>
+      <span class="phase-pill" id="version-pill">v1.0.0</span>
+    </header>
+
+    <!-- Sezione 1: Stato connessione Google OAuth 2.0 -->
+    <section class="panel full-width">
+      <div class="panel-header">
+        <h2>Account Google e YouTube Data API v3</h2>
+        <span id="google-conn-badge" class="conn-badge conn-off">Non collegato</span>
+      </div>
+      <p class="panel-desc">
+        Collega il tuo account Google tramite OAuth 2.0 per creare automaticamente le playlist mancanti e inserire i brani classificati su YouTube Music. Nessun client secret viene memorizzato nell'estensione.
+      </p>
+
+      <div class="oauth-grid">
+        <div class="oauth-field">
+          <label for="redirect-uri-input" class="field-label">
+            1. URI di reindirizzamento autorizzato (Google Cloud Console)
+          </label>
+          <div class="add-form">
+            <input type="text" id="redirect-uri-input" class="text-input code-font" readonly>
+            <button type="button" id="copy-redirect-btn" class="btn btn-secondary">Copia URI</button>
+          </div>
+        </div>
+
+        <div class="oauth-field">
+          <label for="google-client-id-input" class="field-label">
+            2. Google OAuth 2.0 Client ID (tipo Applicazione Web)
+          </label>
+          <div class="add-form">
+            <input
+              type="text"
+              id="google-client-id-input"
+              class="text-input code-font"
+              placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxx.apps.googleusercontent.com"
+              autocomplete="off"
+            >
+            <button type="button" id="connect-google-btn" class="btn btn-primary">
+              Collega account Google
+            </button>
+            <button type="button" id="disconnect-google-btn" class="btn btn-danger-small hidden">
+              Scollega
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="compat-bar">
+        <div class="compat-info">
+          <strong>Verifica compatibilità brano corrente:</strong>
+          <span id="compat-current-track">Nessun brano attivo rilevato</span>
+        </div>
+        <button type="button" id="verify-compat-btn" class="btn btn-secondary" disabled>
+          Verifica ID su YouTube API
+        </button>
+      </div>
+
+      <p id="google-feedback" class="feedback-msg hidden"></p>
+    </section>
+
+    <!-- Sezione 2: Coda operazioni non completate -->
+    <section class="panel full-width">
+      <div class="panel-header">
+        <h2>Coda operazioni non completate (<span id="queue-count">0</span>)</h2>
+        <button type="button" id="retry-all-queue-btn" class="btn btn-primary" disabled>
+          Riprova tutte ora
+        </button>
+      </div>
+      <p class="panel-desc">
+        Gli inserimenti che falliscono per disconnessione, rete o limiti di quota vengono conservati qui e ritentati automaticamente con controllo anti-duplicati.
+      </p>
+
+      <div class="tracks-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Brano</th>
+              <th>Playlist destinazione</th>
+              <th>Stato</th>
+              <th>Tentativi</th>
+              <th>Dettaglio / Errore</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="operation-queue-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-queue-msg" class="empty-msg">Nessuna operazione in attesa nella coda.</p>
+    </section>
+
+    <main class="grid-layout">
+      <!-- Sezione 3: Categorie Mood -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Categorie Mood</h2>
+          <button id="reset-moods-btn" class="btn btn-ghost" type="button">Ripristina predefiniti</button>
+        </div>
+        <p class="panel-desc">
+          Aggiungi o rimuovi i mood mostrati nel questionario su YouTube Music.
+        </p>
+
+        <form id="add-mood-form" class="add-form">
+          <input
+            type="text"
+            id="new-mood-input"
+            class="text-input"
+            placeholder="Nuovo mood (es. Carica, Chill, Epic...)"
+            maxlength="32"
+            autocomplete="off"
+          >
+          <button type="submit" class="btn btn-primary">Aggiungi</button>
+        </form>
+        <p id="mood-feedback" class="feedback-msg hidden"></p>
+
+        <div id="moods-chip-list" class="chips-container"></div>
+      </section>
+
+      <!-- Sezione 4: Associazione Categorie -> Playlist -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Associazione Categorie → Playlist</h2>
+          <span class="status-pill">Nomi personalizzabili</span>
+        </div>
+        <p class="panel-desc">
+          Puoi modificare il nome della playlist di destinazione per ciascuna categoria o scollegare un ID per ricrearla.
+        </p>
+
+        <div class="mapping-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Categoria</th>
+                <th>Nome Playlist</th>
+                <th>ID Playlist</th>
+              </tr>
+            </thead>
+            <tbody id="playlist-mapping-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sezione 6: Privacy, termini e gestione dei dati -->
+    <section class="panel full-width" id="privacy-section">
+      <div class="panel-header">
+        <h2>Privacy e dati</h2>
+        <button type="button" id="clear-all-data-btn" class="btn btn-danger-small">Elimina tutti i dati</button>
+      </div>
+      <p class="panel-desc">
+        Questa estensione utilizza i servizi API di YouTube. Usandola accetti i
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">Termini di servizio di YouTube</a>.
+        I dati inviati a Google sono trattati secondo le
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Norme sulla privacy di Google</a>.
+        Leggi anche l'<a href="../privacy.html" target="_blank" rel="noopener">informativa privacy dell'estensione</a>.
+      </p>
+      <p class="panel-desc">
+        Classificazioni, configurazione e coda sono salvate solo nel tuo browser; il token di accesso Google è
+        conservato solo per la sessione corrente e non viene mai inviato a server diversi da quelli di Google.
+        Puoi revocare in qualsiasi momento l'accesso dell'estensione al tuo account dalla pagina
+        <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Autorizzazioni dell'account Google</a>.
+      </p>
+      <p id="privacy-feedback" class="feedback-msg hidden"></p>
+    </section>
+
+    <!-- Sezione 5: Storico Brani Classificati -->
+    <section class="panel full-width">
+      <div class="panel-header">
+        <h2>Brani classificati (<span id="classified-count">0</span>)</h2>
+        <input
+          type="search"
+          id="search-tracks-input"
+          class="text-input search-input"
+          placeholder="Filtra per titolo, artista, lingua o mood..."
+        >
+      </div>
+      <p class="panel-desc">
+        Elenco completo dei brani classificati salvati in locale con relativo stato di sincronizzazione su YouTube Music.
+      </p>
+
+      <div class="tracks-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Brano</th>
+              <th>Artista</th>
+              <th>Lingua</th>
+              <th>Mood</th>
+              <th>Stato YouTube Music</th>
+              <th>Data</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="classified-tracks-body"></tbody>
+        </table>
+      </div>
+      <p id="no-tracks-msg" class="empty-msg hidden">Nessun brano classificato trovato.</p>
+    </section>
+  </div>
+
+  <script src="../scripts/storage.js"></script>
+  <script src="../scripts/youtube-api.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

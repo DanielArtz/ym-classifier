@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Music Classifier</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <h1>YTM Classifier</h1>
+    <span id="google-status-pill" class="phase-badge">Google: Non collegato</span>
+  </header>
+
+  <section class="card" id="current-track-section">
+    <div class="section-header">
+      <h2>Brano in riproduzione</h2>
+      <span id="status-badge" class="status-badge status-idle">In attesa</span>
+    </div>
+
+    <div id="track-details" class="track-details hidden">
+      <div class="track-title" id="track-title">—</div>
+      <div class="track-artist" id="track-artist">—</div>
+      <div class="track-meta">ID: <code id="track-id">—</code></div>
+
+      <div id="classification-tags" class="tags-container hidden"></div>
+      <div id="sync-status-line" class="sync-line hidden"></div>
+
+      <div class="actions">
+        <button id="remove-classified-btn" class="btn btn-secondary hidden" type="button">
+          Rimuovi classificazione
+        </button>
+      </div>
+    </div>
+
+    <p id="empty-state" class="empty-state">
+      Apri <strong>music.youtube.com</strong> e avvia un brano per iniziare la classificazione.
+    </p>
+  </section>
+
+  <section class="card summary-card">
+    <div class="summary-row">
+      <span>Brani classificati salvati</span>
+      <strong id="classified-total-count">0</strong>
+    </div>
+    <div class="summary-row">
+      <span>Operazioni in coda</span>
+      <strong id="queue-total-count">0</strong>
+    </div>
+    <button id="open-options-btn" class="btn btn-primary" type="button">
+      Configurazione, Coda e Storico
+    </button>
+  </section>
+
+  <section class="card">
+    <div class="section-header">
+      <h2>Log rilevamenti (<span id="log-count">0</span>)</h2>
+      <button id="clear-log-btn" class="btn btn-ghost" type="button">Svuota</button>
+    </div>
+    <ul id="detection-log-list" class="log-list"></ul>
+  </section>
+
+  <script src="../scripts/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

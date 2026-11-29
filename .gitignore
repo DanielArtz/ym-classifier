@@ -1,0 +1,11 @@
+# Pacchetti generati da build-zip.ps1 (si caricano sullo Store o nelle Release, non nel codice)
+dist/
+
+# File di sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Impostazioni locali degli editor
+.vscode/
+.idea/

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>YouTube Music Classifier (v1.0.0) — Documentazione Tecnica</title>
+<!--
+  Sorgente della "Documentazione Tecnica YouTube Music Classifier.pdf".
+  Dopo ogni modifica rigenera il PDF con:
+  & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf="..\Documentazione Tecnica YouTube Music Classifier.pdf" "docs\documentazione-tecnica.html"
+-->
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #1e2430; font-size: 10.5pt; line-height: 1.55; }
+  .kicker { color: #a31515; font-weight: 700; letter-spacing: .08em; font-size: 9.5pt; text-transform: uppercase; }
+  h1 { font-size: 24pt; margin: 4px 0 2px; }
+  .sub { color: #5b6472; margin-bottom: 10px; }
+  hr.top { border: 0; border-top: 3px solid #a31515; margin: 8px 0 20px; }
+  h2 { font-size: 15pt; border-bottom: 1px solid #c9d1dc; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; }
+  h3 { color: #a31515; font-size: 12pt; margin-top: 18px; page-break-after: avoid; }
+  h4 { font-size: 11pt; margin-top: 14px; page-break-after: avoid; }
+  code { font-family: Consolas, "Courier New", monospace; background: #eef1f5; border: 1px solid #dde2e9; border-radius: 3px; padding: 0 3px; font-size: 9pt; }
+  pre { font-family: Consolas, "Courier New", monospace; background: #f7f8fa; border: 1px solid #dde2e9; border-left: 4px solid #a31515; border-radius: 4px; padding: 10px 12px; font-size: 8.6pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 9pt; page-break-inside: auto; }
+  th { background: #0f1724; color: #fff; text-align: left; padding: 7px 8px; }
+  td { border: 1px solid #d3d9e2; padding: 6px 8px; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  td code.k, td > code:first-child { color: #a31515; font-weight: 700; background: transparent; border: 0; }
+  .note { border: 1px solid #c9d1dc; border-left: 4px solid #5b6472; background: #f7f8fa; padding: 8px 12px; font-size: 9.5pt; margin: 10px 0; }
+  .warn { border-left-color: #c77700; background: #fff8ec; }
+  .new { display: inline-block; background: #1b5e20; color: #fff; font-size: 7.5pt; font-weight: 700; border-radius: 3px; padding: 0 4px; vertical-align: middle; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<div class="kicker">Specifiche architetturali, manuale utente e manutenzione</div>
+<h1>YouTube Music Classifier (v1.0.0)</h1>
+<div class="sub">Documentazione Tecnica e Guida Completa per Estensione Google Chrome (Manifest V3) — revisione del 29/11/2026 (pre-pubblicazione Chrome Web Store)</div>
+<hr class="top">
+
+<h2>1. Panoramica del Progetto e Specifiche Funzionali</h2>
+<p><strong>YouTube Music Classifier</strong> è un'estensione per Google Chrome basata su <strong>Manifest V3</strong> progettata per classificare in tempo reale i brani ascoltati su <code>https://music.youtube.com</code> e sincronizzarli automaticamente nelle corrispondenti playlist dell'account YouTube Music dell'utente.</p>
+
+<h3>Principi progettuali e vincoli soddisfatti</h3>
+<ul>
+  <li><strong>Continuità assoluta della riproduzione</strong>: l'interfaccia del questionario non blocca mai il player né intercetta le scorciatoie da tastiera di YouTube Music (come la barra spaziatrice).</li>
+  <li><strong>Identificazione univoca basata su <code>videoId</code></strong>: ogni brano viene associato all'identificativo YouTube di 11 caratteri anziché al solo titolo, evitando ambiguità tra cover, versioni live o omonimi.</li>
+  <li><strong>Zero dipendenze esterne</strong>: realizzata interamente in JavaScript ES6+, HTML5 e CSS3 nativi senza framework o bundler; nessun codice remoto.</li>
+  <li><strong>Sicurezza delle credenziali</strong>: nessun <code>client_id</code> o <code>client_secret</code> è salvato nel codice sorgente; l'utente collega il proprio progetto Google Cloud tramite flusso OAuth 2.0 standard. Il token di accesso è conservato solo in <code>chrome.storage.session</code> (mai su disco, mai accessibile ai content script).</li>
+  <li><strong>Messaggistica a privilegi minimi</strong> <span class="new">NUOVO</span>: il Service Worker verifica il mittente di ogni messaggio; il content script su music.youtube.com può inviare solo tre tipi di messaggio, con payload validati.</li>
+  <li><strong>Resilienza offline e anti-duplicati</strong>: le classificazioni vengono salvate istantaneamente in locale prima di qualsiasi chiamata di rete; eventuali errori API o disconnessioni alimentano una coda persistente con retry automatico, mentre un controllo preventivo evita l'inserimento di brani doppi nella stessa playlist.</li>
+  <li><strong>Controllo dei dati da parte dell'utente</strong> <span class="new">NUOVO</span>: informativa privacy integrata, link di revoca dell'accesso Google e pulsante «Elimina tutti i dati».</li>
+</ul>
+
+<h3>Flusso operativo end-to-end</h3>
+<ol>
+  <li><strong>Monitoraggio player</strong>: all'apertura di <code>music.youtube.com</code>, il Content Script osserva la barra di riproduzione e gli eventi media HTML5.</li>
+  <li><strong>Verifica stato</strong>: al rilevamento di un nuovo <code>videoId</code>, l'estensione controlla <code>chrome.storage.local</code>. Se il brano è già presente nell'archivio dei classificati, non viene mostrato nulla.</li>
+  <li><strong>Questionario a due passaggi</strong>: se il brano non è classificato, compare un pannello flottante in basso a destra:
+    <ul>
+      <li><em>Domanda 1</em>: «Vuoi salvare questo brano?» (<code>Sì</code> / <code>No</code>). Selezionando <code>No</code> (o chiudendo con <code>×</code>), il pannello si chiude senza salvare nulla; il questionario ricomparirà se il brano verrà riascoltato in futuro.</li>
+      <li><em>Domanda 2 e 3</em>: selezione singola della <strong>Lingua</strong> (Italiano, Inglese, Francese, Spagnolo, Strumentale, Altro) e selezione multipla dei <strong>Mood</strong> (checkbox configurabili, 12 predefiniti).</li>
+    </ul>
+  </li>
+  <li><strong>Cambio brano durante la compilazione</strong>: se la traccia cambia mentre il questionario è aperto, il pannello precedente viene chiuso immediatamente scartando le risposte parziali e viene valutato il nuovo brano.</li>
+  <li><strong>Persistenza e sincronizzazione</strong>: alla conferma, il content script invia la classificazione al Service Worker, che la <strong>valida</strong>, la <strong>salva subito in locale</strong> e la accoda; poi risolve o crea le playlist mancanti su YouTube Music e vi inserisce il brano.</li>
+</ol>
+
+<h2>2. Architettura Tecnica e Struttura del Repository</h2>
+<p>L'estensione è suddivisa in quattro contesti isolati previsti da Chrome Manifest V3, che comunicano tramite <code>chrome.storage</code> (stato condiviso) e <code>chrome.runtime.sendMessage</code> (comandi asincroni). <strong>Tutte le scritture su brani classificati, coda e configurazione avvengono nel Service Worker</strong>, così sono serializzate in un unico contesto ed è impossibile perdere aggiornamenti per scritture concorrenti da contesti diversi.</p>
+<pre>youtube-music-classifier/
+├── manifest.json              # Manifest V3: permessi, icone, content script, Options UI
+├── privacy.html               # Informativa privacy (inclusa nel pacchetto e da pubblicare online)
+├── README.md                  # Riepilogo, installazione, pubblicazione
+├── STORE_LISTING.md           # Testi e risposte per il modulo del Chrome Web Store
+├── build-zip.ps1              # Crea dist/youtube-music-classifier-vX.Y.Z.zip per lo Store
+├── .gitignore                 # Esclude dist/ e file di sistema dal repository GitHub
+├── docs/
+│   └── documentazione-tecnica.html  # Sorgente di questo PDF
+├── icons/                     # icon16/32/48/128.png
+├── background/
+│   └── service-worker.js      # Orchestratore: validazione messaggi, OAuth, coda, badge
+├── content/
+│   ├── content.js             # UI questionario, toast e coordinamento detector
+│   └── content.css            # Stili isolati coerenti con il tema scuro di YouTube Music
+├── popup/
+│   ├── popup.html / popup.css / popup.js   # Stato brano corrente, coda e log
+├── options/
+│   ├── options.html / options.css / options.js  # Configurazione, coda, storico, privacy
+└── scripts/
+    ├── storage.js             # Layer di persistenza (local + session)
+    ├── track-detector.js      # Rilevamento brani SPA (MutationObserver + Media)
+    └── youtube-api.js         # Client OAuth 2.0, YouTube Data API v3 e motore di retry</pre>
+
+<h3>Diagramma di comunicazione tra contesti</h3>
+<pre>[music.youtube.com DOM]
+        │  (MutationObserver + eventi &lt;video&gt;)
+        ▼
+[Content Script: track-detector.js + content.js]
+        ├──► scrive solo ytm_current_track / ytm_detection_log ──► [chrome.storage.local]
+        └──► sendMessage (TRACK_DETECTED, CLASSIFY_AND_SYNC_TRACK,      ▲
+             PROCESS_QUEUE_NOW — validati) ─────► [Service Worker] ─────┤ (brani, coda, config)
+                                                   │                    │
+                                                   ├──► [chrome.storage.session] (token OAuth)
+                                                   ├──► [Google OAuth 2.0 / YouTube Data API v3]
+                                                   └──► [chrome.alarms (retry backoff)]
+[Popup &amp; Options UI] ── sendMessage (tutte le azioni) ──► [Service Worker]
+                     ◄── storage.onChanged (aggiornamento viste)</pre>
+
+<h2>3. Riferimento Dettagliato dei Moduli e delle API Interne</h2>
+<h3>Responsabilità dei singoli file</h3>
+<table>
+  <tr><th style="width:24%">File</th><th style="width:20%">Contesto</th><th>Responsabilità principali</th></tr>
+  <tr><td><code>manifest.json</code></td><td>Estensione</td><td>Manifest V3; permessi <code>storage</code>, <code>identity</code>, <code>alarms</code>; host permission solo <code>https://www.googleapis.com/*</code> (l'accesso a music.youtube.com deriva dal content script); icone; <code>minimum_chrome_version</code> 120 (allarmi da 30 s); Service Worker, Content Script, Options UI.</td></tr>
+  <tr><td><code>scripts/storage.js</code></td><td>Content Script, Service Worker, Popup, Options</td><td>Espone <code>YTMClassifier.Storage</code>. Lettura/scrittura su <code>chrome.storage.local</code> con coda di serializzazione (<code>enqueueWrite</code>). Il token OAuth è separato dai metadati e salvato solo in <code>chrome.storage.session</code>; <code>migrateLegacyAuthToken()</code> sposta eventuali token di versioni precedenti.</td></tr>
+  <tr><td><code>scripts/track-detector.js</code></td><td>Content Script</td><td>Espone <code>YTMClassifier.TrackDetector</code>. Estrae <code>videoId</code>, <code>title</code> e <code>artist</code> dalla SPA, debounce (350 ms) e verifica della coerenza dell'idratazione DOM.</td></tr>
+  <tr><td><code>scripts/youtube-api.js</code></td><td>Service Worker, Options (solo <code>getRedirectUri</code>)</td><td>Espone <code>YTMClassifier.YouTubeAPI</code>. OAuth 2.0 (<code>launchWebAuthFlow</code>, Client ID validato), <code>playlists.list/insert</code>, controllo duplicati <code>playlistItems.list</code> (saltato per playlist appena create), <code>playlistItems.insert</code>, <code>videos.list</code>, revoca token (token nel corpo, non nell'URL) e processore coda con backoff esponenziale.</td></tr>
+  <tr><td><code>content/content.js</code></td><td>Content Script</td><td><code>QuestionnaireOverlay</code> creato con DOM API pure, isolamento eventi tastiera, toast di conferma, evento <code>online</code> per riavviare la coda. Non scrive più direttamente le classificazioni: le invia al Service Worker.</td></tr>
+  <tr><td><code>background/service-worker.js</code></td><td>Service Worker</td><td>Importa <code>storage.js</code> e <code>youtube-api.js</code>; verifica mittente e payload di ogni messaggio; salva classificazioni; gestisce badge (<code>NEW</code> blu / <code>OK</code> verde), <code>chrome.alarms.onAlarm</code>, cancellazione totale dei dati.</td></tr>
+  <tr><td><code>popup/popup.js</code></td><td>Popup UI</td><td>Stato connessione Google, brano corrente con tag, contatore coda, log degli ultimi 50 rilevamenti, rimozione classificazione (tramite Service Worker).</td></tr>
+  <tr><td><code>options/options.js</code></td><td>Options UI</td><td>Client ID OAuth, test compatibilità brano, gestione coda, CRUD mood, nomi playlist, storico ricercabile, sezione «Privacy e dati». Tutte le modifiche passano dal Service Worker (<code>CONFIG_ACTION</code>).</td></tr>
+  <tr><td><code>privacy.html</code></td><td>Pagina statica</td><td>Informativa privacy (dati trattati, uso delle API YouTube, Limited Use, conservazione, revoca, contatti).</td></tr>
+</table>
+
+<h3>Protocollo dei messaggi (<code>chrome.runtime.sendMessage</code>)</h3>
+<p>Tutti i messaggi hanno formato <code>{ type: string, ...payload }</code> e risposta <code>{ ok: boolean, error?, ... }</code>. Il listener in <code>background/service-worker.js</code> accetta un messaggio solo se <code>sender.id</code> coincide con l'ID dell'estensione; i messaggi marcati «Pagine» sono accettati solo da popup e opzioni (origine <code>chrome-extension://&lt;id&gt;</code>). Un mittente non autorizzato riceve <code>{ ok: false, error: 'Mittente non autorizzato.' }</code>.</p>
+<table>
+  <tr><th style="width:23%">type</th><th style="width:14%">Ammesso da</th><th style="width:20%">Payload</th><th>Azione eseguita / risposta</th></tr>
+  <tr><td><code>TRACK_DETECTED</code></td><td>Content, Pagine</td><td><code>{ payload: trackState }</code></td><td>Aggiorna il badge (OK se già classificato, NEW altrimenti).</td></tr>
+  <tr><td><code>CLASSIFY_AND_SYNC_TRACK</code></td><td>Content, Pagine</td><td><code>{ payload: { videoId, title, artist, language, moods } }</code></td><td>Valida (<code>videoId</code> di 11 caratteri, lingua e mood esistenti nella configurazione, testi troncati a 300 caratteri), salva in locale, aggiorna <code>ytm_current_track</code>, accoda e avvia <code>processOperationQueue(true)</code>. Risposta: <code>{ ok, syncReport }</code>.</td></tr>
+  <tr><td><code>PROCESS_QUEUE_NOW</code></td><td>Content, Pagine</td><td>—</td><td>Azzera i timer di backoff ed elabora tutta la coda. Risposta: <code>{ ok, summary }</code>.</td></tr>
+  <tr><td><code>BADGE_REFRESH</code></td><td>Pagine</td><td><code>{ isClassified }</code></td><td>Forza l'aggiornamento del badge.</td></tr>
+  <tr><td><code>GOOGLE_CONNECT</code></td><td>Pagine</td><td><code>{ clientId }</code></td><td>Valida il formato del Client ID, lo salva, avvia il popup OAuth, salva il token in sessione ed elabora la coda. Risposta: <code>{ ok, auth: { connected, channelTitle } }</code> (il token non viene restituito).</td></tr>
+  <tr><td><code>GOOGLE_DISCONNECT</code></td><td>Pagine</td><td>—</td><td>Revoca il token presso <code>oauth2.googleapis.com/revoke</code> e rimuove metadati e token.</td></tr>
+  <tr><td><code>VERIFY_TRACK_COMPATIBILITY</code></td><td>Pagine</td><td><code>{ videoId }</code></td><td>Interroga <code>/youtube/v3/videos?part=snippet,status</code>. Risposta: <code>{ ok, result }</code>.</td></tr>
+  <tr><td><code>RESYNC_TRACK</code> <span class="new">NUOVO</span></td><td>Pagine</td><td><code>{ videoId }</code></td><td>Riaccoda il brano già salvato (pulsante «Sincronizza» dello storico) usando il record in archivio.</td></tr>
+  <tr><td><code>REMOVE_CLASSIFIED_TRACK</code> <span class="new">NUOVO</span></td><td>Pagine</td><td><code>{ videoId }</code></td><td>Elimina la classificazione <em>e</em> le operazioni ancora in coda per quel brano; aggiorna brano corrente e badge.</td></tr>
+  <tr><td><code>RETRY_SINGLE_QUEUE_ITEM</code></td><td>Pagine</td><td><code>{ opId }</code></td><td>Riporta una voce a <code>pending</code> e avvia il processore.</td></tr>
+  <tr><td><code>REMOVE_QUEUE_ITEM</code></td><td>Pagine</td><td><code>{ opId, videoId }</code></td><td>Elimina un'operazione e ricalcola <code>youtubeSync</code> del brano.</td></tr>
+  <tr><td><code>CONFIG_ACTION</code> <span class="new">NUOVO</span></td><td>Pagine</td><td><code>{ action, args[] }</code></td><td>Esegue un'azione in whitelist: <code>addMoodCategory</code>, <code>removeMoodCategory</code>, <code>resetDefaultMoods</code>, <code>updateCategoryPlaylistName</code> (max 150 caratteri), <code>resetCategoryPlaylistId</code>. Risposta: <code>{ ok, result }</code>.</td></tr>
+  <tr><td><code>CLEAR_ALL_DATA</code> <span class="new">NUOVO</span></td><td>Pagine</td><td>—</td><td>Revoca il token, svuota <code>storage.local</code> e <code>storage.session</code>, cancella l'allarme e ripristina la configurazione predefinita.</td></tr>
+</table>
+
+<h2>4. Schema dei Dati</h2>
+<p>I dati sono salvati esclusivamente nel profilo Chrome dell'utente: 6 chiavi in <code>chrome.storage.local</code> e 1 in <code>chrome.storage.session</code>.</p>
+<ol>
+  <li><code>ytm_classified_tracks</code> (oggetto indicizzato per <code>videoId</code>)
+<pre>{
+  "dQw4w9WgXcQ": {
+    "id": "dQw4w9WgXcQ",
+    "title": "Titolo del brano",
+    "artist": "Nome Artista",
+    "language": "Inglese",
+    "moods": ["Energico", "Euforico"],
+    "classifiedAt": "2026-11-28T18:30:00.000Z",
+    "youtubeSync": {
+      "status": "synced",
+      "syncedAt": "2026-11-28T18:30:02.150Z",
+      "playlists": [
+        { "category": "Inglese", "playlistId": "PLxxxxxxxxxxxxxxxx", "playlistName": "Inglese",
+          "createdNow": false, "alreadyExisted": false, "added": true }
+      ],
+      "errors": []
+    }
+  }
+}</pre>
+  Valori possibili di <code>youtubeSync.status</code>: <code>"pending"</code>, <code>"queued"</code>, <code>"synced"</code>, <code>"partial"</code>, <code>"not_connected"</code>, <code>"error"</code>.</li>
+  <li><code>ytm_config</code> (configurazione globale e mappatura playlist)
+<pre>{
+  "googleClientId": "1234567890-abcdef.apps.googleusercontent.com",
+  "categories": {
+    "languages": ["Italiano", "Inglese", "Francese", "Spagnolo", "Strumentale", "Altro"],
+    "moods": ["Triste", "Felice", "Arrabbiato", "Energico", "..."]
+  },
+  "categoryPlaylists": {
+    "Italiano": { "playlistName": "Italiano", "playlistId": "PLxxxxxxxxxxxxxxxx" },
+    "Energico": { "playlistName": "YTM - Energico", "playlistId": null }
+  },
+  "preferences": { "autoShowQuestionnaire": true }
+}</pre></li>
+  <li><code>ytm_operation_queue</code> (array di operazioni in attesa o in retry)
+<pre>[
+  {
+    "id": "dQw4w9WgXcQ::Energico",
+    "videoId": "dQw4w9WgXcQ", "title": "Titolo del brano", "artist": "Nome Artista",
+    "category": "Energico", "playlistName": "Energico", "playlistId": null,
+    "status": "retrying", "attempts": 2,
+    "lastError": "Errore di connessione di rete. Nuovo tentativo automatico.",
+    "errorType": "network_error",
+    "nextRetryAt": "2026-11-28T18:34:00.000Z",
+    "createdAt": "2026-11-28T18:30:00.000Z", "updatedAt": "2026-11-28T18:32:00.000Z"
+  }
+]</pre>
+  Valori di <code>status</code>: <code>"pending"</code> (pronta), <code>"retrying"</code> (backoff esponenziale), <code>"failed"</code> (errore permanente non ritentabile automaticamente, es. 404 <code>videoNotFound</code>).</li>
+  <li><code>ytm_google_auth</code> (local, <strong>solo metadati</strong>): <code>{ connected, channelId, channelTitle, connectedAt }</code>.</li>
+  <li><code>ytm_google_token</code> (<strong>chrome.storage.session</strong>, accesso <code>TRUSTED_CONTEXTS</code>): <code>{ accessToken, expiresAt }</code>. Viene cancellato alla chiusura del browser; al primo uso successivo il Service Worker lo rinnova in modo silenzioso (<code>prompt=none</code>) se la sessione Google è ancora attiva, altrimenti l'utente deve ricollegare l'account.</li>
+  <li><code>ytm_current_track</code>: metadati e stato dell'ultimo brano rilevato.</li>
+  <li><code>ytm_detection_log</code>: array FIFO degli ultimi 50 cambi traccia (popup diagnostico).</li>
+</ol>
+
+<h2>5. Tutorial di Installazione e Configurazione Google Cloud (OAuth 2.0)</h2>
+<h3>Parte A — Installazione dell'estensione in Google Chrome</h3>
+<p><strong>Dal Chrome Web Store</strong> (dopo la pubblicazione): apri la scheda dell'estensione e clicca su <em>Aggiungi a Chrome</em>.</p>
+<p><strong>In modalità sviluppatore</strong> (test locali):</p>
+<ol>
+  <li>Posiziona la cartella <code>youtube-music-classifier</code> in un percorso stabile del disco (evita cartelle temporanee come <em>Download</em>: spostare la cartella modifica l'ID dell'estensione).</li>
+  <li>Apri <code>chrome://extensions</code> e attiva <strong>Modalità sviluppatore</strong> in alto a destra.</li>
+  <li>Clicca su <strong>Carica estensione non pacchettizzata</strong> e seleziona la cartella.</li>
+  <li>Fissa l'icona di YouTube Music Classifier nella barra degli strumenti tramite l'icona a forma di puzzle.</li>
+</ol>
+<div class="note warn"><strong>Attenzione all'ID dell'estensione.</strong> La versione non pacchettizzata e quella installata dallo Store hanno ID diversi, quindi anche URI di reindirizzamento diversi (<code>https://&lt;id&gt;.chromiumapp.org/</code>). Dopo l'installazione dallo Store, copia di nuovo l'URI dalla pagina Configurazione e aggiungilo al Client OAuth su Google Cloud.</div>
+
+<h3>Parte B — Configurazione gratuita su Google Cloud Console</h3>
+<p>L'utilizzo di YouTube Data API v3 e OAuth 2.0 è gratuito (quota giornaliera predefinita di <strong>10.000 unità/giorno</strong>, senza carta di credito).</p>
+<ol>
+  <li>Clicca sull'icona dell'estensione e premi <strong>Configurazione, Coda e Storico</strong> per aprire la pagina Opzioni.</li>
+  <li>Nel riquadro <em>Account Google e YouTube Data API v3</em>, clicca su <strong>Copia URI</strong> accanto al campo <strong>URI di reindirizzamento autorizzato</strong>.</li>
+  <li>Accedi a Google Cloud Console (<code>https://console.cloud.google.com/</code>) con l'account associato al tuo YouTube Music:
+    <ul>
+      <li>Crea un nuovo progetto (es. <code>YTM Classifier</code>).</li>
+      <li>☰ → <strong>API e servizi</strong> → <strong>Libreria</strong>, cerca <strong>YouTube Data API v3</strong> e clicca su <strong>Abilita</strong>.</li>
+      <li>☰ → <strong>Google Auth Platform</strong> → <strong>Panoramica</strong> (oppure <em>Schermata consenso OAuth</em>), imposta un nome applicazione, seleziona <strong>Esterno</strong> e completa la creazione.</li>
+      <li>Nella scheda <strong>Pubblico</strong>: se lasci l'app <strong>In fase di test</strong>, aggiungi la tua email in <strong>Utenti di test</strong>; in alternativa, per uso personale, clicca su <strong>Pubblica app</strong>.</li>
+      <li>☰ → <strong>Google Auth Platform</strong> → <strong>Client</strong> → <em>Crea client</em>: tipo <strong>Applicazione Web</strong>; in <strong>URI di reindirizzamento autorizzati</strong> incolla l'indirizzo <code>.chromiumapp.org/</code> copiato al punto 2; clicca <strong>Crea</strong> e copia l'<strong>ID client</strong> (<code>...apps.googleusercontent.com</code>).</li>
+    </ul>
+  </li>
+</ol>
+
+<h3>Parte C — Collegamento dell'account</h3>
+<ol>
+  <li>Nella pagina <strong>Configurazione</strong> incolla l'ID client e clicca su <strong>Collega account Google</strong> (un ID con formato errato viene rifiutato).</li>
+  <li>Nella finestra Google, scegli l'account o il canale Brand su cui usi YouTube Music e concedi l'autorizzazione (con app non verificata: <em>Avanzate → Vai a YTM Classifier</em>).</li>
+  <li>Verifica che il badge diventi verde (<strong>Collegato: &lt;Nome Canale&gt;</strong>).</li>
+</ol>
+<div class="note">Dopo la chiusura e riapertura del browser il token di sessione viene rinnovato automaticamente al primo utilizzo; se Google richiede di nuovo il consenso, le operazioni restano in coda con stato «non collegato» finché non premi <strong>Ricollega</strong>.</div>
+
+<h2>6. Guida all'Utilizzo Quotidiano</h2>
+<h3>Classificazione durante l'ascolto</h3>
+<ul>
+  <li>Apri <code>https://music.youtube.com</code> e avvia una playlist, un album o una radio.</li>
+  <li>Per ogni brano non ancora classificato compare il riquadro in basso a destra:
+    <ol>
+      <li>Clicca <strong>Sì</strong> per classificare il brano, oppure <strong>No</strong> (o <code>×</code>) per ignorarlo temporaneamente.</li>
+      <li>Seleziona <strong>una lingua</strong> (obbligatoria) e <strong>uno o più mood</strong> (opzionali), quindi premi <strong>Conferma e salva</strong>. I pulsanti <em>Annulla</em> e <em>Conferma e salva</em> restano sempre visibili in fondo al pannello: se le opzioni non entrano nello schermo, scorre solo l'elenco di lingue e mood.</li>
+      <li>Un toast verde conferma l'inserimento nelle playlist; un toast arancione indica che la classificazione è salvata e l'invio è in coda.</li>
+    </ol>
+  </li>
+</ul>
+<h3>Gestione tramite Popup e Pagina Configurazione</h3>
+<ul>
+  <li><strong>Popup rapido</strong>: stato connessione Google, brano corrente (<code>Classificato</code> / <code>Non classificato</code>), tag, contatore della coda e log degli ultimi 50 cambi brano. <strong>Rimuovi classificazione</strong> elimina il brano e annulla le operazioni ancora in coda per esso.</li>
+  <li><strong>Pagina Configurazione</strong> (<code>options.html</code>):
+    <ul>
+      <li><strong>Verifica ID su YouTube API</strong>: controlla se il brano in riproduzione è indicizzato su YouTube Data API v3.</li>
+      <li><strong>Coda operazioni non completate</strong>: <strong>Riprova tutte ora</strong>, ritenta o elimina una singola voce.</li>
+      <li><strong>Categorie Mood</strong>: aggiungi (max 32 caratteri) o rimuovi mood; effetto dal brano successivo.</li>
+      <li><strong>Associazione Categorie → Playlist</strong>: rinomina la playlist di destinazione (max 150 caratteri, premi Invio) o clicca <code>×</code> accanto all'ID per scollegarlo e far ricreare la playlist.</li>
+      <li><strong>Privacy e dati</strong> <span class="new">NUOVO</span>: link a Termini di YouTube, Norme sulla privacy di Google, informativa dell'estensione e pagina di revoca delle autorizzazioni Google; pulsante <strong>Elimina tutti i dati</strong> (con conferma; non tocca le playlist già create su YouTube).</li>
+      <li><strong>Brani classificati</strong>: tabella ricercabile con <strong>Sincronizza</strong> (riallinea senza duplicati) ed <strong>Elimina</strong> (rimuove anche le operazioni in coda).</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>7. Guida alla Manutenzione e Estensione del Codice</h2>
+<h3>7.1 Aggiornamento dei selettori DOM di YouTube Music</h3>
+<p>Se un aggiornamento dell'interfaccia di YouTube Music interrompe il rilevamento, il file da modificare è <code>scripts/track-detector.js</code>:</p>
+<ul>
+  <li><code>extractVideoId()</code>: 4 ancoraggi in ordine di priorità: <code>ytmusic-player-bar .title a</code> (parametro <code>v</code>), <code>#movie_player .ytp-title-link</code>, <code>ytmusic-player-bar img</code> (regex <code>/\/vi\/([a-zA-Z0-9_-]{11})\//</code> su <code>src</code>), <code>window.location.search</code>.</li>
+  <li><code>extractTitle()</code>: <code>ytmusic-player-bar .title</code> (<code>title</code> o <code>textContent</code>).</li>
+  <li><code>extractArtist()</code>: <code>ytmusic-player-bar .byline</code>, segmento precedente al primo <code>•</code>.</li>
+  <li><strong>Temporizzazioni SPA</strong>: <code>DEBOUNCE_MS</code> (350) e <code>MAX_HYDRATION_RETRIES</code> (4 cicli da 200 ms).</li>
+</ul>
+
+<h3>7.2 Vincoli architetturali e di sicurezza da rispettare</h3>
+<ul>
+  <li><strong>Content Security Policy e Trusted Types</strong>: music.youtube.com blocca <code>innerHTML</code>. Nel content script crea la UI solo con <code>createElement()</code>, <code>appendChild()</code> e <code>textContent</code> (vale come buona pratica anche in popup e opzioni).</li>
+  <li><strong>Layout del questionario</strong> <span class="new">NUOVO</span>: nel passo 2 il form è diviso in <code>.ytmc-form-scroll</code> (lingue e mood, scorrevole) e <code>.ytmc-form-bottom</code> (messaggio d'errore e pulsanti, sempre visibile). I nuovi campi vanno aggiunti a <code>scrollArea</code> in <code>buildStep2ClassificationForm</code>; non togliere <code>min-height: 0</code> da <code>.ytmc-body</code>, <code>.ytmc-form</code> e <code>.ytmc-form-scroll</code>, altrimenti i pulsanti tornano a uscire dal pannello.</li>
+  <li><strong>Propagazione eventi tastiera</strong>: in <code>QuestionnaireOverlay.open()</code> i listener <code>keydown</code>/<code>keyup</code>/<code>keypress</code> chiamano <code>stopPropagation()</code>; mantienili se aggiungi campi di testo.</li>
+  <li><strong>Service Worker effimero (MV3)</strong>: niente stato critico in variabili globali; usa <code>chrome.storage</code> e <code>chrome.alarms</code> (non <code>setTimeout</code> lunghi).</li>
+  <li><strong>Token OAuth</strong> <span class="new">NUOVO</span>: non salvare mai <code>accessToken</code> in <code>chrome.storage.local</code> (leggibile dal content script). Usa sempre <code>Storage.setGoogleAuth()</code>, che lo separa in <code>storage.session</code>, e non restituirlo mai nelle risposte ai messaggi.</li>
+  <li><strong>Nuovi messaggi</strong> <span class="new">NUOVO</span>: ogni nuovo <code>type</code> è riservato per default alle pagine dell'estensione. Aggiungilo a <code>CONTENT_SCRIPT_MESSAGES</code> solo se serve davvero al content script, e valida sempre il payload nel Service Worker (non fidarti dei dati provenienti da music.youtube.com).</li>
+  <li><strong>Scritture</strong> <span class="new">NUOVO</span>: le modifiche a brani, coda e configurazione vanno fatte nel Service Worker (direttamente o con <code>CONFIG_ACTION</code>), non da popup/opzioni/content script.</li>
+  <li><strong>Niente codice remoto</strong>: le policy del Chrome Web Store (MV3) vietano di caricare ed eseguire JavaScript da server esterni o di usare <code>eval</code>/<code>new Function</code>.</li>
+  <li><strong>Permessi</strong>: ogni nuovo permesso va giustificato nel modulo dello Store (vedi <code>STORE_LISTING.md</code>) e aggiunto all'informativa privacy se riguarda dati utente.</li>
+</ul>
+
+<h3>7.3 Ricette per le modifiche più comuni</h3>
+<h4>A. Modificare le lingue o i mood predefiniti</h4>
+<ol>
+  <li>Aggiorna gli array <code>DEFAULT_LANGUAGES</code> e <code>DEFAULT_MOODS</code> in <code>scripts/storage.js</code>.</li>
+  <li>Per un'installazione esistente, dalla console DevTools della pagina Opzioni esegui:
+    <pre>chrome.storage.local.remove('ytm_config', () =&gt; location.reload());</pre>
+    (rigenera solo la configurazione senza cancellare brani né collegamento Google).</li>
+</ol>
+<h4>B. Cambiare la privacy delle playlist create</h4>
+<p>Per impostazione predefinita le playlist sono <strong>private</strong>. In <code>createPlaylist(accessToken, title)</code> (<code>scripts/youtube-api.js</code>) modifica <code>status.privacyStatus</code> in <code>'unlisted'</code> o <code>'public'</code>, e aggiorna di conseguenza l'informativa privacy.</p>
+<h4>C. Aggiungere un nuovo campo al questionario (es. «Valutazione»)</h4>
+<ol>
+  <li><code>content/content.js</code>: in <code>buildStep2ClassificationForm</code> aggiungi l'input dentro <code>scrollArea</code> e includi il valore in <code>classificationPayload</code>.</li>
+  <li><code>background/service-worker.js</code> <span class="new">NUOVO</span>: in <code>validateClassification()</code> valida il nuovo campo e includilo nell'oggetto restituito (altrimenti viene scartato).</li>
+  <li><code>scripts/storage.js</code>: in <code>saveClassifiedTrack(trackData)</code> includi il campo nel <code>record</code>.</li>
+  <li><code>options/options.js</code> e <code>options/options.html</code>: aggiungi la colonna in <code>renderTracksTable(tracks)</code> e la relativa <code>&lt;th&gt;</code>.</li>
+  <li><code>scripts/youtube-api.js</code> (solo se il campo genera una playlist): aggiungi il valore a <code>rawCategories</code> in <code>enqueueAndProcessClassification</code>.</li>
+</ol>
+<h4>D. Gestione delle quote YouTube Data API v3</h4>
+<ul>
+  <li><code>playlists.list</code>: 1 unità per pagina (solo quando mancano <code>playlistId</code> salvati).</li>
+  <li><code>playlistItems.list</code> (anti-duplicati): 1 unità — saltato quando la playlist è stata appena creata.</li>
+  <li><code>playlists.insert</code>: 50 unità. <code>playlistItems.insert</code>: 50 unità.</li>
+</ul>
+<div class="note">Per risparmiare ulteriormente si può controllare <code>track.youtubeSync.playlists</code> in locale prima di <code>isTrackAlreadyInPlaylist</code>, tenendo presente che la verifica remota protegge anche dalle modifiche fatte da smartphone.</div>
+
+<h3>7.4 Strumenti di Debug e Ispezione</h3>
+<ul>
+  <li><strong>Rilevamento brani e questionario</strong>: DevTools sulla scheda <code>music.youtube.com</code>, filtro <code>[YTM Classifier]</code>.</li>
+  <li><strong>OAuth e YouTube API</strong>: <code>chrome://extensions</code> → YouTube Music Classifier → link <strong>Service worker</strong>.</li>
+  <li><strong>Database locale</strong> (Console del Service Worker o della pagina Opzioni):
+    <pre>chrome.storage.local.get(null, (data) =&gt; console.log(data));   // brani, configurazione, coda, metadati
+chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di sessione</pre></li>
+</ul>
+
+<h2>8. Pubblicazione sul Chrome Web Store</h2>
+<h3>8.1 Creazione del pacchetto</h3>
+<p>Dalla cartella del progetto esegui in PowerShell:</p>
+<pre>powershell -ExecutionPolicy Bypass -File .\build-zip.ps1</pre>
+<p>Lo script crea <code>dist/youtube-music-classifier-v&lt;versione&gt;.zip</code> con i soli file dell'estensione (manifest, icone, script, pagine, <code>privacy.html</code>), escludendo documentazione e script di sviluppo, e con percorsi interni in formato <code>/</code> compatibile con lo Store. A ogni aggiornamento incrementa <code>version</code> in <code>manifest.json</code>.</p>
+
+<h3>8.2 Checklist dei requisiti</h3>
+<table>
+  <tr><th style="width:34%">Requisito</th><th style="width:14%">Stato</th><th>Note</th></tr>
+  <tr><td>Manifest V3, nessun codice remoto, nessun <code>eval</code></td><td>OK</td><td>Verificato su tutti i file.</td></tr>
+  <tr><td>Icone 16/32/48/128 px</td><td>OK</td><td>Cartella <code>icons/</code>; l'icona 128 ha 16 px di margine trasparente come da linee guida.</td></tr>
+  <tr><td>Permessi minimi</td><td>OK</td><td>Rimosso l'host permission ridondante su music.youtube.com; giustificazioni in <code>STORE_LISTING.md</code>.</td></tr>
+  <tr><td>Scopo unico</td><td>OK</td><td>Classificare i brani di YouTube Music e organizzarli in playlist.</td></tr>
+  <tr><td>Informativa privacy pubblica (URL)</td><td>DA FARE</td><td>Email di contatto inserita. Pubblica il repository su GitHub e attiva GitHub Pages (branch <code>main</code>, cartella root): l'URL sarà <code>https://&lt;utente&gt;.github.io/&lt;repository&gt;/privacy.html</code>, da indicare nella scheda «Privacy» della dashboard. Non rinominare il file: la pagina opzioni lo apre come <code>privacy.html</code>.</td></tr>
+  <tr><td>Dichiarazioni sull'uso dei dati</td><td>DA FARE</td><td>Compila la scheda «Privacy» con le risposte in <code>STORE_LISTING.md</code>.</td></tr>
+  <tr><td>Termini YouTube API (link ToS, Privacy Google, revoca)</td><td>OK</td><td>Sezione «Privacy e dati» nella pagina opzioni e in <code>privacy.html</code>.</td></tr>
+  <tr><td>Screenshot (1280×800 o 640×400) e tile promozionale 440×280</td><td>DA FARE</td><td>Almeno 1 screenshot obbligatorio.</td></tr>
+  <tr><td>Nome e marchi</td><td>DA VALUTARE</td><td>«YouTube» è un marchio Google: un nome che inizia con «YouTube» può essere contestato come uso improprio/impersonificazione. Consigliato un nome descrittivo, es. «Music Classifier for YouTube Music™» o «Classificatore di brani per YouTube Music».</td></tr>
+  <tr><td>Istruzioni per il revisore</td><td>DA FARE</td><td>Dashboard → elemento → <em>Istruzioni per il test</em>. La funzione principale richiede un Client ID OAuth: testo pronto in <code>STORE_LISTING.md</code>, sezione 3 (eventualmente con il tuo Client ID).</td></tr>
+  <tr><td>Redirect URI con ID dello Store</td><td>DA FARE</td><td>L'ID viene assegnato al primo caricamento dello ZIP: aggiungi <code>https://&lt;ID&gt;.chromiumapp.org/</code> al Client OAuth (procedura in <code>STORE_LISTING.md</code>, sezione 5).</td></tr>
+</table>
+
+<h2>9. Registro delle modifiche</h2>
+<h4>Revisione pre-pubblicazione (29/11/2026)</h4>
+<ul>
+  <li><strong>Sicurezza</strong>: token OAuth spostato da <code>storage.local</code> a <code>storage.session</code> (solo contesti fidati) con migrazione automatica; verifica del mittente di ogni messaggio; whitelist dei messaggi del content script; validazione di <code>videoId</code>, lingua, mood e lunghezza dei testi; validazione del formato del Client ID; il token non viene più restituito alla pagina opzioni; revoca con token nel corpo della richiesta invece che nell'URL.</li>
+  <li><strong>Affidabilità</strong>: tutte le scritture su brani, coda e configurazione centralizzate nel Service Worker (eliminate le race condition tra contesti); l'eliminazione di un brano rimuove anche le operazioni in coda (prima il brano veniva comunque aggiunto alla playlist); dopo il riavvio del browser il token viene rinnovato in modo silenzioso; la tabella playlist non perde il testo in modifica durante gli aggiornamenti; limite di 150 caratteri sui nomi playlist.</li>
+  <li><strong>Quota API</strong>: saltato il controllo duplicati per playlist appena create.</li>
+  <li><strong>Interfaccia</strong>: nel questionario i pulsanti «Annulla» e «Conferma e salva» restano sempre visibili; scorre solo l'elenco di lingue e mood.</li>
+  <li><strong>Privacy</strong>: inserita l'email di contatto nell'informativa.</li>
+  <li><strong>Repository</strong>: aggiunto <code>.gitignore</code>; l'informativa viene pubblicata con GitHub Pages direttamente dal repository del codice.</li>
+  <li><strong>Conformità Store</strong>: icone, <code>minimum_chrome_version</code>, permessi ridotti, informativa privacy, sezione «Privacy e dati» con link richiesti dai Termini delle API YouTube e cancellazione totale dei dati, script di packaging.</li>
+</ul>
+
+</body>
+</html>
