@@ -67,7 +67,7 @@ Nome scelto: `YM Classifier` (non inizia con «YouTube», così si evita il prob
 - [x] Non uso né trasferisco i dati degli utenti per scopi non correlati allo scopo unico dell'elemento.
 - [x] Non uso né trasferisco i dati degli utenti per determinare l'affidabilità creditizia o a fini di prestito.
 
-**URL informativa privacy:** `https://danielartz.github.io/ytm-classifier/privacy.html`
+**URL informativa privacy:** `https://danielartz.github.io/ym-classifier/privacy.html`
 (attenzione: non usare l'indirizzo `github.com/.../blob/main/privacy.html`, che è la vista del codice e non la pagina pubblicata)
 
 Il file `privacy.html` è già incluso nell'estensione, ma lo Store vuole un **indirizzo web pubblico** (https://...) che chiunque possa aprire anche senza avere installato l'estensione. Modi gratuiti per ottenerlo:
@@ -98,7 +98,7 @@ Testo da incollare (in inglese, la lingua dei revisori):
 
 - [x] Nome deciso: «YM Classifier» (aggiornato in manifest, interfaccia, informativa e documentazione).
 - [x] Inserire l'email di contatto in `privacy.html`.
-- [x] Informativa pubblicata con GitHub Pages (`https://danielartz.github.io/ytm-classifier/privacy.html`); resta da inserire l'URL nella scheda Privacy.
+- [x] Informativa pubblicata con GitHub Pages (`https://danielartz.github.io/ym-classifier/privacy.html`); resta da inserire l'URL nella scheda Privacy.
 - [x] Screenshot e tile promozionale creati in `store-assets/`.
 - [ ] Eseguire `powershell -ExecutionPolicy Bypass -File .\build-zip.ps1` e caricare `dist/ym-classifier-v<versione>.zip`.
 - [ ] Testare una volta lo ZIP installandolo come estensione non pacchettizzata (scompattato) con un account reale.
