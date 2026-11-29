@@ -74,6 +74,7 @@
 ├── privacy.html               # Informativa privacy (inclusa nel pacchetto e da pubblicare online)
 ├── README.md                  # Riepilogo, installazione, pubblicazione
 ├── STORE_LISTING.md           # Testi e risposte per il modulo del Chrome Web Store
+├── store-assets/              # Screenshot 1280x800 e tile 440x280 per la scheda dello Store (non nello ZIP)
 ├── build-zip.ps1              # Crea dist/youtube-music-classifier-vX.Y.Z.zip per lo Store
 ├── .gitignore                 # Esclude dist/ e file di sistema dal repository GitHub
 ├── docs/
@@ -336,11 +337,11 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
   <tr><td>Icone 16/32/48/128 px</td><td>OK</td><td>Cartella <code>icons/</code>; l'icona 128 ha 16 px di margine trasparente come da linee guida.</td></tr>
   <tr><td>Permessi minimi</td><td>OK</td><td>Rimosso l'host permission ridondante su music.youtube.com; giustificazioni in <code>STORE_LISTING.md</code>.</td></tr>
   <tr><td>Scopo unico</td><td>OK</td><td>Classificare i brani di YouTube Music e organizzarli in playlist.</td></tr>
-  <tr><td>Informativa privacy pubblica (URL)</td><td>DA FARE</td><td>Email di contatto inserita. Pubblica il repository su GitHub e attiva GitHub Pages (branch <code>main</code>, cartella root): l'URL sarà <code>https://&lt;utente&gt;.github.io/&lt;repository&gt;/privacy.html</code>, da indicare nella scheda «Privacy» della dashboard. Non rinominare il file: la pagina opzioni lo apre come <code>privacy.html</code>.</td></tr>
+  <tr><td>Informativa privacy pubblica (URL)</td><td>OK (da inserire in dashboard)</td><td>Email di contatto inserita. Pubblica il repository su GitHub e attiva GitHub Pages (branch <code>main</code>, cartella root): l'URL è <code>https://danielartz.github.io/ytm-classifier/privacy.html</code>, da indicare nella scheda «Privacy» della dashboard. Non rinominare il file: la pagina opzioni lo apre come <code>privacy.html</code>.</td></tr>
   <tr><td>Dichiarazioni sull'uso dei dati</td><td>DA FARE</td><td>Compila la scheda «Privacy» con le risposte in <code>STORE_LISTING.md</code>.</td></tr>
   <tr><td>Termini YouTube API (link ToS, Privacy Google, revoca)</td><td>OK</td><td>Sezione «Privacy e dati» nella pagina opzioni e in <code>privacy.html</code>.</td></tr>
-  <tr><td>Screenshot (1280×800 o 640×400) e tile promozionale 440×280</td><td>DA FARE</td><td>Almeno 1 screenshot obbligatorio.</td></tr>
-  <tr><td>Nome e marchi</td><td>DA VALUTARE</td><td>«YouTube» è un marchio Google: un nome che inizia con «YouTube» può essere contestato come uso improprio/impersonificazione. Consigliato un nome descrittivo, es. «Music Classifier for YouTube Music™» o «Classificatore di brani per YouTube Music».</td></tr>
+  <tr><td>Screenshot (1280×800 o 640×400) e tile promozionale 440×280</td><td>OK</td><td>File in <code>store-assets/</code> (2 screenshot + tile). Il Client ID è sfocato; restano visibili nome del canale e copertina del brano.</td></tr>
+  <tr><td>Nome e marchi</td><td>RISCHIO ACCETTATO</td><td>«YouTube» è un marchio Google: un nome che inizia con «YouTube» può essere contestato come uso improprio/impersonificazione. Consigliato un nome descrittivo, es. «Music Classifier for YouTube Music™» o «Classificatore di brani per YouTube Music».</td></tr>
   <tr><td>Istruzioni per il revisore</td><td>DA FARE</td><td>Dashboard → elemento → <em>Istruzioni per il test</em>. La funzione principale richiede un Client ID OAuth: testo pronto in <code>STORE_LISTING.md</code>, sezione 3 (eventualmente con il tuo Client ID).</td></tr>
   <tr><td>Redirect URI con ID dello Store</td><td>DA FARE</td><td>L'ID viene assegnato al primo caricamento dello ZIP: aggiungi <code>https://&lt;ID&gt;.chromiumapp.org/</code> al Client OAuth (procedura in <code>STORE_LISTING.md</code>, sezione 5).</td></tr>
 </table>
@@ -353,6 +354,7 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
   <li><strong>Quota API</strong>: saltato il controllo duplicati per playlist appena create.</li>
   <li><strong>Interfaccia</strong>: nel questionario i pulsanti «Annulla» e «Conferma e salva» restano sempre visibili; scorre solo l'elenco di lingue e mood.</li>
   <li><strong>Privacy</strong>: inserita l'email di contatto nell'informativa.</li>
+  <li><strong>Materiali dello Store</strong>: aggiunta la cartella <code>store-assets/</code> con screenshot e tile; nome mantenuto «YouTube Music Classifier».</li>
   <li><strong>Repository</strong>: aggiunto <code>.gitignore</code>; progetto versionato con git e pubblicato su GitHub; l'informativa è servita da GitHub Pages direttamente dal repository del codice.</li>
   <li><strong>Conformità Store</strong>: icone, <code>minimum_chrome_version</code>, permessi ridotti, informativa privacy, sezione «Privacy e dati» con link richiesti dai Termini delle API YouTube e cancellazione totale dei dati, script di packaging.</li>
 </ul>

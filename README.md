@@ -4,7 +4,8 @@ Estensione Chrome (Manifest V3) che rileva i brani in riproduzione su `music.you
 
 - Documentazione completa: [Documentazione Tecnica YouTube Music Classifier.pdf](Documentazione%20Tecnica%20YouTube%20Music%20Classifier.pdf) (sorgente: [docs/documentazione-tecnica.html](docs/documentazione-tecnica.html))
 - Informativa privacy: [privacy.html](privacy.html) — online su GitHub Pages: `https://<utente>.github.io/<repository>/privacy.html`
-- Materiale per il Chrome Web Store: [STORE_LISTING.md](STORE_LISTING.md)
+- Materiale per il Chrome Web Store: [STORE_LISTING.md](STORE_LISTING.md) (immagini in [store-assets/](store-assets/))
+- Informativa pubblicata: https://danielartz.github.io/ytm-classifier/privacy.html
 
 ## Installazione rapida (sviluppo)
 
