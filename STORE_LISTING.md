@@ -6,7 +6,7 @@ Le parti tra `[ ]` vanno completate da te.
 ## 1. Scheda del prodotto
 
 **Nome** (max 75 caratteri) — vedi la nota sul marchio in fondo.
-Attuale: `YouTube Music Classifier`
+Nome scelto: `YM Classifier` (non inizia con «YouTube», così si evita il problema del marchio)
 
 **Riepilogo** (max 132 caratteri, coincide con `description` del manifest):
 > Rileva i brani in riproduzione su YouTube Music e li classifica automaticamente nelle playlist.
@@ -81,7 +81,7 @@ Apri il link da una finestra in incognito per verificare che sia raggiungibile, 
 
 **Dove inserirle:** nella dashboard, apri l'elemento e nel menu a sinistra scegli **Istruzioni per il test** (*Test instructions*), accanto a Pacchetto, Scheda dello Store, Privacy e Distribuzione. Se la scheda non c'è, incolla il testo nel campo note mostrato al momento dell'invio per la revisione.
 
-**Consiglio:** per semplificare la revisione puoi dare al revisore il **tuo Client ID** (non è un dato segreto): prima aggiungi su Google Cloud il redirect URI con l'ID dello Store (sezione 5) e metti l'app OAuth nello stato *In produzione*, così il revisore può accedere con il proprio account Google (vedrà l'avviso «app non verificata», normale per uso personale). In quel caso sostituisci i passi 1-3 del testo qui sotto con: *"Open Options, paste this Client ID: `<tuo client id>`, click 'Collega account Google', choose Advanced → Go to YTM Classifier."*
+**Consiglio:** per semplificare la revisione puoi dare al revisore il **tuo Client ID** (non è un dato segreto): prima aggiungi su Google Cloud il redirect URI con l'ID dello Store (sezione 5) e metti l'app OAuth nello stato *In produzione*, così il revisore può accedere con il proprio account Google (vedrà l'avviso «app non verificata», normale per uso personale). In quel caso sostituisci i passi 1-3 del testo qui sotto con: *"Open Options, paste this Client ID: `<tuo client id>`, click 'Collega account Google', choose Advanced → Go to YM Classifier."*
 
 Testo da incollare (in inglese, la lingua dei revisori):
 
@@ -95,11 +95,11 @@ Testo da incollare (in inglese, la lingua dei revisori):
 
 ## 4. Prima di inviare — checklist
 
-- [x] Nome deciso: «YouTube Music Classifier» (resta il rischio di rifiuto per il marchio, vedi la nota in fondo: in tal caso si rinomina e si ricarica).
+- [x] Nome deciso: «YM Classifier» (aggiornato in manifest, interfaccia, informativa e documentazione).
 - [x] Inserire l'email di contatto in `privacy.html`.
 - [x] Informativa pubblicata con GitHub Pages (`https://danielartz.github.io/ytm-classifier/privacy.html`); resta da inserire l'URL nella scheda Privacy.
 - [x] Screenshot e tile promozionale creati in `store-assets/`.
-- [ ] Eseguire `powershell -ExecutionPolicy Bypass -File .\build-zip.ps1` e caricare `dist/youtube-music-classifier-v<versione>.zip`.
+- [ ] Eseguire `powershell -ExecutionPolicy Bypass -File .\build-zip.ps1` e caricare `dist/ym-classifier-v<versione>.zip`.
 - [ ] Testare una volta lo ZIP installandolo come estensione non pacchettizzata (scompattato) con un account reale.
 - [ ] Dopo il primo caricamento dello ZIP: aggiungere al Client OAuth il redirect URI con l'ID dello Store (sezione 5).
 
@@ -117,9 +117,6 @@ Ogni utente che installerà l'estensione farà la stessa procedura con il propri
 
 ## Nota sul marchio «YouTube»
 
-Le norme del Chrome Web Store vietano nomi o icone che possano far pensare a un prodotto ufficiale di un'altra azienda, e le linee guida di branding delle API YouTube chiedono di non usare «YouTube» come primo termine del nome di un'app. Un nome come `YouTube Music Classifier` rischia il rifiuto. Alternative più sicure:
-- `Music Classifier for YouTube Music™`
-- `Classificatore di brani per YouTube Music`
-- `Tune Sorter – playlist automatiche per YouTube Music`
+Le norme del Chrome Web Store vietano nomi o icone che possano far pensare a un prodotto ufficiale di un'altra azienda, e le linee guida di branding delle API YouTube chiedono di non usare «YouTube» come primo termine del nome di un'app. Per questo il nome è `YM Classifier`. Nella descrizione resta la frase che chiarisce che l'estensione è un progetto indipendente non affiliato a YouTube o Google; non usare loghi né colori di YouTube (l'icona non li usa).
 
-L'icona non usa logo né colori di YouTube.
+Nota sui materiali: lo screenshot della pagina Configurazione (`store-assets/screenshot-1-configurazione.png`) mostra ancora il vecchio titolo «YouTube Music Classifier»: va rifatto con la versione 1.0.0 aggiornata. Il tile promozionale è già aggiornato.

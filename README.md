@@ -1,8 +1,8 @@
-# YouTube Music Classifier
+# YM Classifier
 
 Estensione Chrome (Manifest V3) che rileva i brani in riproduzione su `music.youtube.com`, ti chiede lingua e mood e li aggiunge automaticamente alle playlist corrispondenti del tuo account YouTube.
 
-- Documentazione completa: [Documentazione Tecnica YouTube Music Classifier.pdf](Documentazione%20Tecnica%20YouTube%20Music%20Classifier.pdf) (sorgente: [docs/documentazione-tecnica.html](docs/documentazione-tecnica.html))
+- Documentazione completa: [Documentazione Tecnica YM Classifier.pdf](Documentazione%20Tecnica%20YM%20Classifier.pdf) (sorgente: [docs/documentazione-tecnica.html](docs/documentazione-tecnica.html))
 - Informativa privacy: [privacy.html](privacy.html) — online su GitHub Pages: `https://<utente>.github.io/<repository>/privacy.html`
 - Materiale per il Chrome Web Store: [STORE_LISTING.md](STORE_LISTING.md) (immagini in [store-assets/](store-assets/))
 - Informativa pubblicata: https://danielartz.github.io/ytm-classifier/privacy.html
@@ -19,7 +19,7 @@ Estensione Chrome (Manifest V3) che rileva i brani in riproduzione su `music.you
 powershell -ExecutionPolicy Bypass -File .\build-zip.ps1
 ```
 
-Crea `dist/youtube-music-classifier-v<versione>.zip` con i soli file dell'estensione.
+Crea `dist/ym-classifier-v<versione>.zip` con i soli file dell'estensione.
 
 ## Pubblicazione del codice su GitHub e GitHub Pages
 
@@ -55,5 +55,5 @@ incrementare `version` in `manifest.json`, rigenerare lo ZIP e caricarlo sullo S
 Dopo ogni modifica al codice aggiorna `docs/documentazione-tecnica.html` e rigenera il PDF:
 
 ```powershell
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf="Documentazione Tecnica YouTube Music Classifier.pdf" "docs\documentazione-tecnica.html"
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf="Documentazione Tecnica YM Classifier.pdf" "docs\documentazione-tecnica.html"
 ```

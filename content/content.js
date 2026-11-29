@@ -12,7 +12,7 @@
   const { Storage, TrackDetector } = window.YTMClassifier;
 
   if (!Storage || !TrackDetector) {
-    console.error('[YTM Classifier] Moduli Storage o TrackDetector non caricati.');
+    console.error('[YM Classifier] Moduli Storage o TrackDetector non caricati.');
     return;
   }
 
@@ -351,7 +351,7 @@
 
       if (!response?.ok) {
         showStatusToast('Impossibile salvare la classificazione. Riprova.', 'warn');
-        console.error('[YTM Classifier] Classificazione rifiutata:', response?.error);
+        console.error('[YM Classifier] Classificazione rifiutata:', response?.error);
         return;
       }
 
@@ -361,17 +361,17 @@
         showStatusToast(`Aggiunto a YouTube Music: ${names}`, 'ok');
       } else {
         showStatusToast('Classificazione salvata in locale; invio playlist in coda.', 'warn');
-        console.warn('[YTM Classifier] Operazioni accodate:', errors);
+        console.warn('[YM Classifier] Operazioni accodate:', errors);
       }
     } catch (error) {
       showStatusToast('Impossibile contattare l’estensione. Ricarica la pagina e riprova.', 'warn');
-      console.error('[YTM Classifier] Errore durante il salvataggio o accodamento:', error);
+      console.error('[YM Classifier] Errore durante il salvataggio o accodamento:', error);
     }
   }
 
   function handleQuestionnaireDismiss(track) {
     console.info(
-      `[YTM Classifier] Questionario chiuso senza salvare: "${track.title}" [ID: ${track.videoId}]`
+      `[YM Classifier] Questionario chiuso senza salvare: "${track.title}" [ID: ${track.videoId}]`
     );
   }
 
@@ -417,7 +417,7 @@
         // Ignora eventuali errori transitori se il Service Worker si sta avviando
       }
     } catch (error) {
-      console.error('[YTM Classifier] Errore durante la gestione del brano:', error);
+      console.error('[YM Classifier] Errore durante la gestione del brano:', error);
     }
   }
 
@@ -432,6 +432,6 @@
 
   detector.start();
   console.info(
-    `[YTM Classifier] v${chrome.runtime.getManifest().version} attivo: monitoraggio, questionario e coda affidabile pronti.`
+    `[YM Classifier] v${chrome.runtime.getManifest().version} attivo: monitoraggio, questionario e coda affidabile pronti.`
   );
 })();

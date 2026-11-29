@@ -344,7 +344,7 @@
     const body = {
       snippet: {
         title,
-        description: `Playlist "${title}" creata automaticamente da YouTube Music Classifier.`
+        description: `Playlist "${title}" creata automaticamente da YM Classifier.`
       },
       status: {
         privacyStatus: 'private'

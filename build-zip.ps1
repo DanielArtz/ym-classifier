@@ -20,7 +20,7 @@ $include = @(
 
 $distDir = Join-Path $root 'dist'
 $staging = Join-Path $distDir 'staging'
-$zipPath = Join-Path $distDir "youtube-music-classifier-v$version.zip"
+$zipPath = Join-Path $distDir "ym-classifier-v$version.zip"
 
 if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $staging | Out-Null

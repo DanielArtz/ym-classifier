@@ -2,11 +2,11 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<title>YouTube Music Classifier (v1.0.0) — Documentazione Tecnica</title>
+<title>YM Classifier (v1.0.0) — Documentazione Tecnica</title>
 <!--
-  Sorgente della "Documentazione Tecnica YouTube Music Classifier.pdf".
+  Sorgente della "Documentazione Tecnica YM Classifier.pdf".
   Dopo ogni modifica rigenera il PDF con:
-  & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf="..\Documentazione Tecnica YouTube Music Classifier.pdf" "docs\documentazione-tecnica.html"
+  & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf="..\Documentazione Tecnica YM Classifier.pdf" "docs\documentazione-tecnica.html"
 -->
 <style>
   @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
@@ -35,12 +35,12 @@
 <body>
 
 <div class="kicker">Specifiche architetturali, manuale utente e manutenzione</div>
-<h1>YouTube Music Classifier (v1.0.0)</h1>
+<h1>YM Classifier (v1.0.0)</h1>
 <div class="sub">Documentazione Tecnica e Guida Completa per Estensione Google Chrome (Manifest V3) — revisione del 29/11/2026 (pre-pubblicazione Chrome Web Store)</div>
 <hr class="top">
 
 <h2>1. Panoramica del Progetto e Specifiche Funzionali</h2>
-<p><strong>YouTube Music Classifier</strong> è un'estensione per Google Chrome basata su <strong>Manifest V3</strong> progettata per classificare in tempo reale i brani ascoltati su <code>https://music.youtube.com</code> e sincronizzarli automaticamente nelle corrispondenti playlist dell'account YouTube Music dell'utente.</p>
+<p><strong>YM Classifier</strong> è un'estensione per Google Chrome basata su <strong>Manifest V3</strong> progettata per classificare in tempo reale i brani ascoltati su <code>https://music.youtube.com</code> e sincronizzarli automaticamente nelle corrispondenti playlist dell'account YouTube Music dell'utente.</p>
 
 <h3>Principi progettuali e vincoli soddisfatti</h3>
 <ul>
@@ -69,13 +69,13 @@
 
 <h2>2. Architettura Tecnica e Struttura del Repository</h2>
 <p>L'estensione è suddivisa in quattro contesti isolati previsti da Chrome Manifest V3, che comunicano tramite <code>chrome.storage</code> (stato condiviso) e <code>chrome.runtime.sendMessage</code> (comandi asincroni). <strong>Tutte le scritture su brani classificati, coda e configurazione avvengono nel Service Worker</strong>, così sono serializzate in un unico contesto ed è impossibile perdere aggiornamenti per scritture concorrenti da contesti diversi.</p>
-<pre>youtube-music-classifier/
+<pre>ym-classifier/
 ├── manifest.json              # Manifest V3: permessi, icone, content script, Options UI
 ├── privacy.html               # Informativa privacy (inclusa nel pacchetto e da pubblicare online)
 ├── README.md                  # Riepilogo, installazione, pubblicazione
 ├── STORE_LISTING.md           # Testi e risposte per il modulo del Chrome Web Store
 ├── store-assets/              # Screenshot 1280x800 e tile 440x280 per la scheda dello Store (non nello ZIP)
-├── build-zip.ps1              # Crea dist/youtube-music-classifier-vX.Y.Z.zip per lo Store
+├── build-zip.ps1              # Crea dist/ym-classifier-vX.Y.Z.zip per lo Store
 ├── .gitignore                 # Esclude dist/ e file di sistema dal repository GitHub
 ├── docs/
 │   └── documentazione-tecnica.html  # Sorgente di questo PDF
@@ -205,10 +205,10 @@
 <p><strong>Dal Chrome Web Store</strong> (dopo la pubblicazione): apri la scheda dell'estensione e clicca su <em>Aggiungi a Chrome</em>.</p>
 <p><strong>In modalità sviluppatore</strong> (test locali):</p>
 <ol>
-  <li>Posiziona la cartella <code>youtube-music-classifier</code> in un percorso stabile del disco (evita cartelle temporanee come <em>Download</em>: spostare la cartella modifica l'ID dell'estensione).</li>
+  <li>Posiziona la cartella <code>ym-classifier</code> in un percorso stabile del disco (evita cartelle temporanee come <em>Download</em>: spostare la cartella modifica l'ID dell'estensione).</li>
   <li>Apri <code>chrome://extensions</code> e attiva <strong>Modalità sviluppatore</strong> in alto a destra.</li>
   <li>Clicca su <strong>Carica estensione non pacchettizzata</strong> e seleziona la cartella.</li>
-  <li>Fissa l'icona di YouTube Music Classifier nella barra degli strumenti tramite l'icona a forma di puzzle.</li>
+  <li>Fissa l'icona di YM Classifier nella barra degli strumenti tramite l'icona a forma di puzzle.</li>
 </ol>
 <div class="note warn"><strong>Attenzione all'ID dell'estensione.</strong> La versione non pacchettizzata e quella installata dallo Store hanno ID diversi, quindi anche URI di reindirizzamento diversi (<code>https://&lt;id&gt;.chromiumapp.org/</code>). Dopo l'installazione dallo Store, copia di nuovo l'URI dalla pagina Configurazione e aggiungilo al Client OAuth su Google Cloud.</div>
 
@@ -219,7 +219,7 @@
   <li>Nel riquadro <em>Account Google e YouTube Data API v3</em>, clicca su <strong>Copia URI</strong> accanto al campo <strong>URI di reindirizzamento autorizzato</strong>.</li>
   <li>Accedi a Google Cloud Console (<code>https://console.cloud.google.com/</code>) con l'account associato al tuo YouTube Music:
     <ul>
-      <li>Crea un nuovo progetto (es. <code>YTM Classifier</code>).</li>
+      <li>Crea un nuovo progetto (es. <code>YM Classifier</code>).</li>
       <li>☰ → <strong>API e servizi</strong> → <strong>Libreria</strong>, cerca <strong>YouTube Data API v3</strong> e clicca su <strong>Abilita</strong>.</li>
       <li>☰ → <strong>Google Auth Platform</strong> → <strong>Panoramica</strong> (oppure <em>Schermata consenso OAuth</em>), imposta un nome applicazione, seleziona <strong>Esterno</strong> e completa la creazione.</li>
       <li>Nella scheda <strong>Pubblico</strong>: se lasci l'app <strong>In fase di test</strong>, aggiungi la tua email in <strong>Utenti di test</strong>; in alternativa, per uso personale, clicca su <strong>Pubblica app</strong>.</li>
@@ -231,7 +231,7 @@
 <h3>Parte C — Collegamento dell'account</h3>
 <ol>
   <li>Nella pagina <strong>Configurazione</strong> incolla l'ID client e clicca su <strong>Collega account Google</strong> (un ID con formato errato viene rifiutato).</li>
-  <li>Nella finestra Google, scegli l'account o il canale Brand su cui usi YouTube Music e concedi l'autorizzazione (con app non verificata: <em>Avanzate → Vai a YTM Classifier</em>).</li>
+  <li>Nella finestra Google, scegli l'account o il canale Brand su cui usi YouTube Music e concedi l'autorizzazione (con app non verificata: <em>Avanzate → Vai a YM Classifier</em>).</li>
   <li>Verifica che il badge diventi verde (<strong>Collegato: &lt;Nome Canale&gt;</strong>).</li>
 </ol>
 <div class="note">Dopo la chiusura e riapertura del browser il token di sessione viene rinnovato automaticamente al primo utilizzo; se Google richiede di nuovo il consenso, le operazioni restano in coda con stato «non collegato» finché non premi <strong>Ricollega</strong>.</div>
@@ -314,8 +314,8 @@
 
 <h3>7.4 Strumenti di Debug e Ispezione</h3>
 <ul>
-  <li><strong>Rilevamento brani e questionario</strong>: DevTools sulla scheda <code>music.youtube.com</code>, filtro <code>[YTM Classifier]</code>.</li>
-  <li><strong>OAuth e YouTube API</strong>: <code>chrome://extensions</code> → YouTube Music Classifier → link <strong>Service worker</strong>.</li>
+  <li><strong>Rilevamento brani e questionario</strong>: DevTools sulla scheda <code>music.youtube.com</code>, filtro <code>[YM Classifier]</code>.</li>
+  <li><strong>OAuth e YouTube API</strong>: <code>chrome://extensions</code> → YM Classifier → link <strong>Service worker</strong>.</li>
   <li><strong>Database locale</strong> (Console del Service Worker o della pagina Opzioni):
     <pre>chrome.storage.local.get(null, (data) =&gt; console.log(data));   // brani, configurazione, coda, metadati
 chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di sessione</pre></li>
@@ -325,7 +325,7 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
 <h3>8.1 Creazione del pacchetto</h3>
 <p>Dalla cartella del progetto esegui in PowerShell:</p>
 <pre>powershell -ExecutionPolicy Bypass -File .\build-zip.ps1</pre>
-<p>Lo script crea <code>dist/youtube-music-classifier-v&lt;versione&gt;.zip</code> con i soli file dell'estensione (manifest, icone, script, pagine, <code>privacy.html</code>), escludendo documentazione e script di sviluppo, e con percorsi interni in formato <code>/</code> compatibile con lo Store. A ogni aggiornamento incrementa <code>version</code> in <code>manifest.json</code>.</p>
+<p>Lo script crea <code>dist/ym-classifier-v&lt;versione&gt;.zip</code> con i soli file dell'estensione (manifest, icone, script, pagine, <code>privacy.html</code>), escludendo documentazione e script di sviluppo, e con percorsi interni in formato <code>/</code> compatibile con lo Store. A ogni aggiornamento incrementa <code>version</code> in <code>manifest.json</code>.</p>
 
 <h3>8.2 Repository GitHub e aggiornamenti</h3>
 <p>Il codice è versionato con git (branch <code>main</code>) e pubblicato su GitHub; GitHub Pages serve dalla cartella principale e rende pubblica l'informativa (<code>/privacy.html</code>). Flusso per ogni modifica: <code>git add -A</code> → <code>git commit -m "..."</code> → <code>git push</code>. Il push aggiorna solo GitHub e Pages: per aggiornare l'estensione pubblicata incrementa <code>version</code> nel manifest, esegui <code>build-zip.ps1</code> e carica il nuovo ZIP nella dashboard dello Store.</p>
@@ -341,7 +341,7 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
   <tr><td>Dichiarazioni sull'uso dei dati</td><td>DA FARE</td><td>Compila la scheda «Privacy» con le risposte in <code>STORE_LISTING.md</code>.</td></tr>
   <tr><td>Termini YouTube API (link ToS, Privacy Google, revoca)</td><td>OK</td><td>Sezione «Privacy e dati» nella pagina opzioni e in <code>privacy.html</code>.</td></tr>
   <tr><td>Screenshot (1280×800 o 640×400) e tile promozionale 440×280</td><td>OK</td><td>File in <code>store-assets/</code> (2 screenshot + tile). Il Client ID è sfocato; restano visibili nome del canale e copertina del brano.</td></tr>
-  <tr><td>Nome e marchi</td><td>RISCHIO ACCETTATO</td><td>«YouTube» è un marchio Google: un nome che inizia con «YouTube» può essere contestato come uso improprio/impersonificazione. Consigliato un nome descrittivo, es. «Music Classifier for YouTube Music™» o «Classificatore di brani per YouTube Music».</td></tr>
+  <tr><td>Nome e marchi</td><td>OK</td><td>Nome «YM Classifier»: non inizia con «YouTube» (marchio Google). La descrizione precisa che l'estensione è indipendente e non affiliata a YouTube o Google.</td></tr>
   <tr><td>Istruzioni per il revisore</td><td>DA FARE</td><td>Dashboard → elemento → <em>Istruzioni per il test</em>. La funzione principale richiede un Client ID OAuth: testo pronto in <code>STORE_LISTING.md</code>, sezione 3 (eventualmente con il tuo Client ID).</td></tr>
   <tr><td>Redirect URI con ID dello Store</td><td>DA FARE</td><td>L'ID viene assegnato al primo caricamento dello ZIP: aggiungi <code>https://&lt;ID&gt;.chromiumapp.org/</code> al Client OAuth (procedura in <code>STORE_LISTING.md</code>, sezione 5).</td></tr>
 </table>
@@ -354,7 +354,7 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
   <li><strong>Quota API</strong>: saltato il controllo duplicati per playlist appena create.</li>
   <li><strong>Interfaccia</strong>: nel questionario i pulsanti «Annulla» e «Conferma e salva» restano sempre visibili; scorre solo l'elenco di lingue e mood.</li>
   <li><strong>Privacy</strong>: inserita l'email di contatto nell'informativa.</li>
-  <li><strong>Materiali dello Store</strong>: aggiunta la cartella <code>store-assets/</code> con screenshot e tile; nome mantenuto «YouTube Music Classifier».</li>
+  <li><strong>Materiali dello Store</strong>: aggiunta la cartella <code>store-assets/</code> con screenshot e tile; nome dell'estensione cambiato in «YM Classifier».</li>
   <li><strong>Repository</strong>: aggiunto <code>.gitignore</code>; progetto versionato con git e pubblicato su GitHub; l'informativa è servita da GitHub Pages direttamente dal repository del codice.</li>
   <li><strong>Conformità Store</strong>: icone, <code>minimum_chrome_version</code>, permessi ridotti, informativa privacy, sezione «Privacy e dati» con link richiesti dai Termini delle API YouTube e cancellazione totale dei dati, script di packaging.</li>
 </ul>

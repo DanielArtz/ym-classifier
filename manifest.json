@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Music Classifier",
-  "short_name": "YTM Classifier",
+  "name": "YM Classifier",
+  "short_name": "YM Classifier",
   "version": "1.0.0",
   "description": "Rileva i brani in riproduzione su YouTube Music e li classifica automaticamente nelle playlist.",
   "minimum_chrome_version": "120",
@@ -44,7 +44,7 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "YouTube Music Classifier",
+    "default_title": "YM Classifier",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
