@@ -35,8 +35,9 @@ Nome scelto: `YM Classifier` (non inizia con «YouTube», così si evita il prob
 
 **Immagini richieste**
 - Icona 128×128: `icons/icon128.png`
-- Screenshot 1280×800 (PNG a 24 bit) in `store-assets/`: `screenshot-1-configurazione.png` e `screenshot-2-questionario.png`. Dal browser sono stati ritagliati schede e barra dei preferiti e il Client ID è sfocato. Restano visibili il nome del canale collegato e la copertina del brano: se non vuoi mostrarli, rifai lo screenshot con un account di prova.
-- Tile promozionale piccola 440×280: `store-assets/tile-promozionale-440x280.png` (facoltativa).
+- Screenshot 1280×800 (PNG a 24 bit) in `store-assets/`: `screenshot-1-configurazione.png` e `screenshot-2-questionario.png`. Dal browser sono stati ritagliati schede e barra dei preferiti. Restano visibili il nome del canale collegato e la copertina del brano: se non vuoi mostrarli, rifai lo screenshot con un account di prova.
+- Riquadro promozionale piccolo 440×280: `store-assets/tile-promozionale-440x280.png` (facoltativo).
+- Riquadro promozionale grande (marquee) 1400×560: `store-assets/riquadro-promozionale-grande-1400x560.png` (facoltativo, ma serve per essere messi in evidenza nello Store).
 
 ## 2. Scheda «Privacy»
 
@@ -119,4 +120,3 @@ Ogni utente che installerà l'estensione farà la stessa procedura con il propri
 
 Le norme del Chrome Web Store vietano nomi o icone che possano far pensare a un prodotto ufficiale di un'altra azienda, e le linee guida di branding delle API YouTube chiedono di non usare «YouTube» come primo termine del nome di un'app. Per questo il nome è `YM Classifier`. Nella descrizione resta la frase che chiarisce che l'estensione è un progetto indipendente non affiliato a YouTube o Google; non usare loghi né colori di YouTube (l'icona non li usa).
 
-Nota sui materiali: lo screenshot della pagina Configurazione (`store-assets/screenshot-1-configurazione.png`) mostra ancora il vecchio titolo «YouTube Music Classifier»: va rifatto con la versione 1.0.0 aggiornata. Il tile promozionale è già aggiornato.
