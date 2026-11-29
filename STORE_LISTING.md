@@ -121,3 +121,18 @@ Ogni utente che installerà l'estensione farà la stessa procedura con il propri
 
 Le norme del Chrome Web Store vietano nomi o icone che possano far pensare a un prodotto ufficiale di un'altra azienda, e le linee guida di branding delle API YouTube chiedono di non usare «YouTube» come primo termine del nome di un'app. Per questo il nome è `YM Classifier`. Nella descrizione resta la frase che chiarisce che l'estensione è un progetto indipendente non affiliato a YouTube o Google; non usare loghi né colori di YouTube (l'icona non li usa).
 
+## 6. Schermata di consenso OAuth (Google Cloud)
+
+Nel progetto Google Cloud: ☰ → **Google Auth Platform** → **Branding**.
+
+| Campo | Cosa inserire |
+|---|---|
+| Nome app | `YM Classifier` (è il nome che vedono utenti e revisore quando autorizzano) |
+| Email di assistenza utenti | Deve essere l'email dell'account Google con cui sei collegato alla console oppure un **Google Group** che gestisci; un indirizzo esterno (es. Proton) non è accettato. L'email è visibile agli utenti nella schermata di consenso. Per non mostrare la Gmail personale, crea un Google Group (groups.google.com) con un indirizzo dedicato e impostalo come email di assistenza. |
+| Pagina iniziale dell'app | `https://danielartz.github.io/ym-classifier/` (pagina `index.html` del repository) |
+| Link all'informativa sulla privacy | `https://danielartz.github.io/ym-classifier/privacy.html` |
+| Email di contatto dello sviluppatore | Può essere diversa: `daniel.artz@proton.me` |
+
+Se la console chiede di verificare il dominio `github.io` o di aggiungerlo ai domini autorizzati e non ci riesci, lascia vuoti i campi della pagina iniziale e dell'informativa: non sono obbligatori finché l'app resta in produzione non verificata (limite di 100 utenti, avviso «app non verificata»).
+
+L'email di contatto della **scheda dello Store** (Account sviluppatore → email di contatto) è un'altra cosa: può essere `daniel.artz@proton.me`, ma va verificata con il link che ricevi per email.

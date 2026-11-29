@@ -5,7 +5,7 @@ Estensione Chrome (Manifest V3) che rileva i brani in riproduzione su `music.you
 - Documentazione completa: [Documentazione Tecnica YM Classifier.pdf](Documentazione%20Tecnica%20YM%20Classifier.pdf) (sorgente: [docs/documentazione-tecnica.html](docs/documentazione-tecnica.html))
 - Informativa privacy: [privacy.html](privacy.html) — online su GitHub Pages: `https://<utente>.github.io/<repository>/privacy.html`
 - Materiale per il Chrome Web Store: [STORE_LISTING.md](STORE_LISTING.md) (immagini in [store-assets/](store-assets/))
-- Informativa pubblicata: https://danielartz.github.io/ym-classifier/privacy.html
+- Pagina iniziale: https://danielartz.github.io/ym-classifier/ — informativa: https://danielartz.github.io/ym-classifier/privacy.html
 
 ## Installazione rapida (sviluppo)
 

@@ -72,6 +72,7 @@
 <pre>ym-classifier/
 ├── manifest.json              # Manifest V3: permessi, icone, content script, Options UI
 ├── privacy.html               # Informativa privacy (inclusa nel pacchetto e da pubblicare online)
+├── index.html                 # Pagina iniziale pubblica su GitHub Pages (non inclusa nello ZIP)
 ├── README.md                  # Riepilogo, installazione, pubblicazione
 ├── STORE_LISTING.md           # Testi e risposte per il modulo del Chrome Web Store
 ├── store-assets/              # Screenshot 1280x800, tile 440x280 e riquadro 1400x560 per lo Store (non nello ZIP)
@@ -355,6 +356,7 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
   <li><strong>Interfaccia</strong>: nel questionario i pulsanti «Annulla» e «Conferma e salva» restano sempre visibili; scorre solo l'elenco di lingue e mood.</li>
   <li><strong>Privacy</strong>: inserita l'email di contatto nell'informativa.</li>
   <li><strong>Materiali dello Store</strong>: aggiunta la cartella <code>store-assets/</code> con screenshot, tile piccolo e riquadro promozionale grande; screenshot della Configurazione rifatto con il nuovo nome; nome dell'estensione cambiato in «YM Classifier».</li>
+  <li><strong>Pagina iniziale</strong>: aggiunto <code>index.html</code> (GitHub Pages) da indicare nella schermata di consenso OAuth e come sito dell'estensione; istruzioni per i campi della schermata di consenso in <code>STORE_LISTING.md</code>, sezione 6.</li>
   <li><strong>Repository</strong>: aggiunto <code>.gitignore</code>; progetto versionato con git e pubblicato su GitHub; l'informativa è servita da GitHub Pages direttamente dal repository del codice.</li>
   <li><strong>Conformità Store</strong>: icone, <code>minimum_chrome_version</code>, permessi ridotti, informativa privacy, sezione «Privacy e dati» con link richiesti dai Termini delle API YouTube e cancellazione totale dei dati, script di packaging.</li>
 </ul>

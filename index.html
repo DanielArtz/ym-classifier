@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YM Classifier — classifica i brani di YouTube Music</title>
+  <meta name="description" content="YM Classifier è un'estensione per Chrome che classifica per lingua e mood i brani ascoltati su YouTube Music e li aggiunge alle tue playlist.">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; line-height: 1.6; color: #1f1f1f; background: #fff; }
+    h1 { font-size: 30px; margin-bottom: 4px; }
+    h2 { font-size: 18px; margin-top: 32px; border-bottom: 1px solid #e0e0e0; padding-bottom: 4px; }
+    .lead { font-size: 17px; color: #444; }
+    .meta { color: #666; font-size: 14px; }
+    a { color: #1565c0; }
+    nav a { margin-right: 16px; }
+  </style>
+</head>
+<body>
+  <h1>YM Classifier</h1>
+  <p class="lead">Estensione per Google Chrome che classifica per lingua e mood i brani che ascolti su YouTube Music e li aggiunge automaticamente alle tue playlist.</p>
+  <nav>
+    <a href="privacy.html">Informativa privacy</a>
+    <a href="https://github.com/DanielArtz/ym-classifier">Codice sorgente</a>
+    <a href="mailto:daniel.artz@proton.me">Contatti</a>
+  </nav>
+
+  <h2>Come funziona</h2>
+  <ul>
+    <li>Mentre ascolti <code>music.youtube.com</code>, per ogni brano nuovo compare un piccolo pannello che non interrompe la riproduzione.</li>
+    <li>Scegli la lingua e, se vuoi, uno o più mood (personalizzabili).</li>
+    <li>L'estensione crea, se mancano, le playlist corrispondenti (private) nel tuo account YouTube e vi aggiunge il brano, evitando i duplicati.</li>
+    <li>Se sei offline o la quota API è esaurita, le operazioni restano in coda e vengono ritentate automaticamente.</li>
+  </ul>
+
+  <h2>Requisiti</h2>
+  <p>Per aggiungere i brani alle playlist serve un Client ID OAuth gratuito di Google Cloud con YouTube Data API v3 abilitata: la guida passo passo è nella pagina Configurazione dell'estensione e nella <a href="https://github.com/DanielArtz/ym-classifier#readme">documentazione</a>. Senza Client ID le classificazioni vengono comunque salvate in locale.</p>
+
+  <h2>Privacy</h2>
+  <p>Nessun server dello sviluppatore, nessuna analisi o pubblicità: i dati restano nel tuo browser o vanno direttamente a Google. Dettagli nell'<a href="privacy.html">informativa privacy</a>.</p>
+
+  <p class="meta">YM Classifier è un progetto indipendente, non affiliato né approvato da YouTube o Google. YouTube è un marchio di Google LLC.</p>
+</body>
+</html>
