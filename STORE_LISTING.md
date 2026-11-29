@@ -80,7 +80,7 @@ Apri il link da una finestra in incognito per verificare che sia raggiungibile, 
 
 ## 3. Note per il revisore
 
-**Dove inserirle:** nella dashboard, apri l'elemento e nel menu a sinistra scegli **Istruzioni per il test** (*Test instructions*), accanto a Pacchetto, Scheda dello Store, Privacy e Distribuzione. Se la scheda non c'è, incolla il testo nel campo note mostrato al momento dell'invio per la revisione.
+**Dove inserirle:** nella dashboard, apri l'elemento e nel menu a sinistra scegli **Istruzioni per il revisore** (*Test instructions*), accanto a Pacchetto, Scheda dello Store, Privacy e Distribuzione. Se la scheda non c'è, incolla il testo nel campo note mostrato al momento dell'invio per la revisione.
 
 **Consiglio:** per semplificare la revisione puoi dare al revisore il **tuo Client ID** (non è un dato segreto): prima aggiungi su Google Cloud il redirect URI con l'ID dello Store (sezione 5) e metti l'app OAuth nello stato *In produzione*, così il revisore può accedere con il proprio account Google (vedrà l'avviso «app non verificata», normale per uso personale). In quel caso sostituisci i passi 1-3 del testo qui sotto con: *"Open Options, paste this Client ID: `<tuo client id>`, click 'Collega account Google', choose Advanced → Go to YM Classifier."*
 
@@ -88,11 +88,12 @@ Testo da incollare (in inglese, la lingua dei revisori):
 
 > The core feature (adding tracks to YouTube playlists) requires the user's own Google OAuth Client ID, because the extension ships no credentials.
 > To test:
+> Note: the extension's interface is in Italian.
 > 1. Install the extension, open its Options page and copy the "Authorized redirect URI" (https://<id>.chromiumapp.org/).
 > 2. In Google Cloud Console: create a project, enable "YouTube Data API v3", configure the OAuth consent screen (External, add your test account as test user), create an OAuth client of type "Web application" with that redirect URI.
 > 3. Paste the Client ID in Options → "Collega account Google" and authorize.
 > 4. Open https://music.youtube.com, play any song: a panel appears bottom-right. Click "Sì", pick a language and moods, click "Conferma e salva". A private playlist named after the language is created and the song is added.
-> Without a Client ID, steps 4's classification still works and is stored locally; the playlist operations stay in the queue shown in Options.
+> Without a Client ID, the classification in step 4 still works and is stored locally; the playlist operations stay in the queue shown in Options.
 
 ## 4. Prima di inviare — checklist
 
