@@ -326,7 +326,10 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
 <pre>powershell -ExecutionPolicy Bypass -File .\build-zip.ps1</pre>
 <p>Lo script crea <code>dist/youtube-music-classifier-v&lt;versione&gt;.zip</code> con i soli file dell'estensione (manifest, icone, script, pagine, <code>privacy.html</code>), escludendo documentazione e script di sviluppo, e con percorsi interni in formato <code>/</code> compatibile con lo Store. A ogni aggiornamento incrementa <code>version</code> in <code>manifest.json</code>.</p>
 
-<h3>8.2 Checklist dei requisiti</h3>
+<h3>8.2 Repository GitHub e aggiornamenti</h3>
+<p>Il codice è versionato con git (branch <code>main</code>) e pubblicato su GitHub; GitHub Pages serve dalla cartella principale e rende pubblica l'informativa (<code>/privacy.html</code>). Flusso per ogni modifica: <code>git add -A</code> → <code>git commit -m "..."</code> → <code>git push</code>. Il push aggiorna solo GitHub e Pages: per aggiornare l'estensione pubblicata incrementa <code>version</code> nel manifest, esegui <code>build-zip.ps1</code> e carica il nuovo ZIP nella dashboard dello Store.</p>
+
+<h3>8.3 Checklist dei requisiti</h3>
 <table>
   <tr><th style="width:34%">Requisito</th><th style="width:14%">Stato</th><th>Note</th></tr>
   <tr><td>Manifest V3, nessun codice remoto, nessun <code>eval</code></td><td>OK</td><td>Verificato su tutti i file.</td></tr>
@@ -350,7 +353,7 @@ chrome.storage.session.get(null, (data) =&gt; console.log(data)); // token di se
   <li><strong>Quota API</strong>: saltato il controllo duplicati per playlist appena create.</li>
   <li><strong>Interfaccia</strong>: nel questionario i pulsanti «Annulla» e «Conferma e salva» restano sempre visibili; scorre solo l'elenco di lingue e mood.</li>
   <li><strong>Privacy</strong>: inserita l'email di contatto nell'informativa.</li>
-  <li><strong>Repository</strong>: aggiunto <code>.gitignore</code>; l'informativa viene pubblicata con GitHub Pages direttamente dal repository del codice.</li>
+  <li><strong>Repository</strong>: aggiunto <code>.gitignore</code>; progetto versionato con git e pubblicato su GitHub; l'informativa è servita da GitHub Pages direttamente dal repository del codice.</li>
   <li><strong>Conformità Store</strong>: icone, <code>minimum_chrome_version</code>, permessi ridotti, informativa privacy, sezione «Privacy e dati» con link richiesti dai Termini delle API YouTube e cancellazione totale dei dati, script di packaging.</li>
 </ul>
 

@@ -27,6 +27,20 @@ Con GitHub Pages attivo sulla cartella principale del branch `main`, l'informati
 `https://<utente>.github.io/<repository>/privacy.html` senza rinominare nulla (il file deve restare `privacy.html`,
 perché la pagina Configurazione dell'estensione lo apre con quel nome). La home di GitHub Pages mostra questo README.
 
+### Aggiornare il repository con git
+
+La cartella è un repository git sul branch `main`; i commit sono firmati con l'email pubblica del progetto
+(configurata solo per questo repository con `git config user.email`). Dopo ogni modifica:
+
+```powershell
+git add -A
+git commit -m "Descrizione della modifica"
+git push
+```
+
+GitHub Pages si aggiorna da solo dopo ogni push (1-2 minuti). Se cambi il codice dell'estensione, ricordati di
+incrementare `version` in `manifest.json`, rigenerare lo ZIP e caricarlo sullo Store: il push su GitHub non aggiorna l'estensione pubblicata.
+
 ## Limitazioni note
 
 - Servono un progetto Google Cloud e un Client ID OAuth personali (l'estensione non include credenziali).
